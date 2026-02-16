@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  password     String
+  name         String?       // Added to match seed.ts and auth logic
+  role         String        @default("USER") // USER, ADMIN
+  createdAt    DateTime      @default(now())
+  applications Application[]
+}
+
+model Dog {
+  id           Int           @id @default(autoincrement())
+  name         String
+  breed        String
+  age          String // e.g. "2 years"
+  gender       String // Male, Female
+  size         String // Small, Medium, Large
+  description  String
+  imageUrl     String? // Renamed from images to match src/app code
+  status       String        @default("AVAILABLE") // AVAILABLE, ADOPTED, PENDING
+  createdAt    DateTime      @default(now())
+  applications Application[]
+}
+
+model Application {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  dogId       Int      // Renamed from petId to match src/app code
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  message     String?
+  contactInfo String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  dog  Dog  @relation(fields: [dogId], references: [id])
+}
